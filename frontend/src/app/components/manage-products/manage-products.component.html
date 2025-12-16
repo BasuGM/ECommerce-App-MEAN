@@ -1,0 +1,73 @@
+<div class="container">
+  <div class="header">
+    <h2>Manage Products</h2>
+    <button class="btn btn-primary" (click)="openAddModal()">
+      <span class="icon">+</span> Add New Product
+    </button>
+  </div>
+
+  <div class="loading" *ngIf="loading">
+    <p>Loading products...</p>
+  </div>
+
+  <div class="error" *ngIf="error">
+    <p>{{ error }}</p>
+  </div>
+
+  <div class="products-table" *ngIf="!loading && products.length > 0">
+    <table>
+      <thead>
+        <tr>
+          <th>Image</th>
+          <th>Name</th>
+          <th>Category</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let product of products">
+          <td>
+            <img [src]="product.imageUrl || 'assets/placeholder.png'" [alt]="product.name" class="product-thumb">
+          </td>
+          <td>{{ product.name }}</td>
+          <td>{{ product.category }}</td>
+          <td>${{ product.price }}</td>
+          <td>
+            <span [class.low-stock]="product.stock < 10">{{ product.stock }}</span>
+          </td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn-icon btn-edit" (click)="openEditModal(product)" title="Edit">
+                ✏️
+              </button>
+              <button class="btn-icon btn-delete" (click)="deleteProduct(product._id!)" title="Delete">
+                🗑️
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="no-products" *ngIf="!loading && products.length === 0">
+    <p>No products available. Add your first product!</p>
+  </div>
+
+  <!-- Add Product Modal -->
+  <app-add-product-modal 
+    *ngIf="showAddModal" 
+    (close)="closeAddModal()"
+    (productAdded)="onProductAdded()">
+  </app-add-product-modal>
+
+  <!-- Edit Product Modal -->
+  <app-edit-product-modal 
+    *ngIf="showEditModal && selectedProduct" 
+    [product]="selectedProduct"
+    (close)="closeEditModal()"
+    (productUpdated)="onProductUpdated()">
+  </app-edit-product-modal>
+</div>

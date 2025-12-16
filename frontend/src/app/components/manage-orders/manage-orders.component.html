@@ -1,0 +1,165 @@
+<div class="container">
+  <h2>Manage Orders</h2>
+
+  <div *ngIf="loading" class="loading">
+    <p>Loading orders...</p>
+  </div>
+
+  <div *ngIf="error" class="error">
+    <p>{{ error }}</p>
+  </div>
+
+  <div *ngIf="!loading && orders.length === 0" class="no-orders">
+    <p>No orders found.</p>
+  </div>
+
+  <div *ngIf="!loading && orders.length > 0" class="orders-table-container">
+    <table class="orders-table">
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Items</th>
+          <th>Total</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let order of orders">
+          <td>#{{ order._id.slice(-8) }}</td>
+          <td>
+            <div class="items-summary">
+              <div *ngFor="let item of order.items" class="item-line">
+                {{ item.name }} (x{{ item.quantity }})
+              </div>
+            </div>
+          </td>
+          <td class="total-cell">${{ order.totalAmount.toFixed(2) }}</td>
+          <td>
+            <span class="status-badge" [ngClass]="getStatusClass(order.status)">
+              {{ order.status | uppercase }}
+            </span>
+          </td>
+          <td>{{ order.createdAt | date:'short' }}</td>
+          <td>
+            <button class="btn-view" (click)="viewOrderDetails(order)">View Details</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Order Details Modal -->
+  <div class="modal-overlay" *ngIf="showDetailsModal" (click)="closeDetailsModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()" *ngIf="selectedOrder">
+      <div class="modal-header">
+        <h3>Order Details - #{{ selectedOrder._id.slice(-8) }}</h3>
+        <button class="close-btn" (click)="closeDetailsModal()">&times;</button>
+      </div>
+      
+      <div class="modal-body">
+        <!-- Order Information -->
+        <div class="info-section">
+          <h4>Order Information</h4>
+          <div class="info-grid">
+            <div class="info-item">
+              <label>Order ID:</label>
+              <span>{{ selectedOrder._id }}</span>
+            </div>
+            <div class="info-item">
+              <label>Order Date:</label>
+              <span>{{ selectedOrder.createdAt | date:'medium' }}</span>
+            </div>
+            <div class="info-item">
+              <label>Last Updated:</label>
+              <span>{{ selectedOrder.updatedAt | date:'medium' }}</span>
+            </div>
+            <div class="info-item">
+              <label>Status:</label>
+              <span class="status-badge" [ngClass]="getStatusClass(selectedOrder.status)">
+                {{ selectedOrder.status | uppercase }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Update Status -->
+        <div class="info-section">
+          <h4>Update Order Status</h4>
+          <div class="status-update-form">
+            <label for="statusSelect">Change Status:</label>
+            <select 
+              id="statusSelect"
+              [(ngModel)]="selectedOrder.status" 
+              (change)="updateStatus(selectedOrder._id, selectedOrder.status)"
+              class="status-select"
+            >
+              <option *ngFor="let status of statusOptions" [value]="status">
+                {{ status | titlecase }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Customer Information -->
+        <div class="info-section">
+          <h4>Customer Information</h4>
+          <div class="info-grid">
+            <div class="info-item">
+              <label>Name:</label>
+              <span>{{ selectedOrder.user?.username || 'N/A' }}</span>
+            </div>
+            <div class="info-item">
+              <label>Email:</label>
+              <span>{{ selectedOrder.user?.email || 'N/A' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shipping Address -->
+        <div class="info-section" *ngIf="selectedOrder.shippingAddress">
+          <h4>Shipping Address</h4>
+          <div class="address-block">
+            <p>{{ selectedOrder.shippingAddress.street }}</p>
+            <p>{{ selectedOrder.shippingAddress.city }}, {{ selectedOrder.shippingAddress.state }} {{ selectedOrder.shippingAddress.zipCode }}</p>
+            <p>{{ selectedOrder.shippingAddress.country }}</p>
+          </div>
+        </div>
+
+        <!-- Order Items -->
+        <div class="info-section">
+          <h4>Order Items</h4>
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of selectedOrder.items">
+                <td>{{ item.name }}</td>
+                <td>${{ item.price.toFixed(2) }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>${{ (item.price * item.quantity).toFixed(2) }}</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3" class="text-right"><strong>Total:</strong></td>
+                <td><strong>${{ selectedOrder.totalAmount.toFixed(2) }}</strong></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeDetailsModal()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

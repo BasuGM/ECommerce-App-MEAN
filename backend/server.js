@@ -26,7 +26,14 @@ app.get('/', (req, res) => {
 
 // Import routes
 const productRoutes = require('./routes/product.routes');
+const authRoutes = require('./routes/auth.routes');
+const userRoutes = require('./routes/user.routes');
+const orderRoutes = require('./routes/order.routes');
+
 app.use('/api/products', productRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/orders', orderRoutes);
 
 // Start Server
 const PORT = process.env.PORT || 3000;

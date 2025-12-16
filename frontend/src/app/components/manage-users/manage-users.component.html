@@ -1,0 +1,61 @@
+<div class="container">
+  <div class="header">
+    <h2>Manage Users</h2>
+  </div>
+
+  <div class="loading" *ngIf="loading">
+    <p>Loading users...</p>
+  </div>
+
+  <div class="error" *ngIf="error">
+    <p>{{ error }}</p>
+  </div>
+
+  <div class="users-table" *ngIf="!loading && users.length > 0">
+    <table>
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Created At</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of users">
+          <td>{{ user.username }}</td>
+          <td>{{ user.email }}</td>
+          <td>
+            <span class="badge" [class.badge-admin]="user.role === 'admin'">
+              {{ user.role | titlecase }}
+            </span>
+          </td>
+          <td>{{ user.createdAt ? (user.createdAt | date:'short') : 'N/A' }}</td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn-icon btn-edit" (click)="openEditModal(user)" title="Edit">
+                ✏️
+              </button>
+              <button class="btn-icon btn-delete" (click)="deleteUser(user.id)" title="Delete">
+                🗑️
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="no-users" *ngIf="!loading && users.length === 0">
+    <p>No users available.</p>
+  </div>
+
+  <!-- Edit User Modal -->
+  <app-edit-user-modal 
+    *ngIf="showEditModal && selectedUser" 
+    [user]="selectedUser"
+    (close)="closeEditModal()"
+    (userUpdated)="onUserUpdated()">
+  </app-edit-user-modal>
+</div>

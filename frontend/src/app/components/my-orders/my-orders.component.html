@@ -1,0 +1,57 @@
+<div class="container">
+  <h2>My Orders</h2>
+
+  <div *ngIf="loading" class="loading">
+    <p>Loading orders...</p>
+  </div>
+
+  <div *ngIf="error" class="error">
+    <p>{{ error }}</p>
+  </div>
+
+  <div *ngIf="!loading && orders.length === 0" class="no-orders">
+    <p>You haven't placed any orders yet.</p>
+    <a routerLink="/products" class="btn">Start Shopping</a>
+  </div>
+
+  <div *ngIf="!loading && orders.length > 0" class="orders-list">
+    <div class="order-card" *ngFor="let order of orders">
+      <div class="order-header">
+        <div class="order-info">
+          <h3>Order #{{ order._id.slice(-8) }}</h3>
+          <p class="order-date">{{ order.createdAt | date:'medium' }}</p>
+        </div>
+        <div class="order-status">
+          <span class="status-badge" [ngClass]="getStatusClass(order.status)">
+            {{ order.status | uppercase }}
+          </span>
+        </div>
+      </div>
+
+      <div class="order-items">
+        <div class="order-item" *ngFor="let item of order.items">
+          <div class="item-details">
+            <span class="item-name">{{ item.name }}</span>
+            <span class="item-quantity">Qty: {{ item.quantity }}</span>
+          </div>
+          <span class="item-price">${{ (item.price * item.quantity).toFixed(2) }}</span>
+        </div>
+      </div>
+
+      <div class="order-footer">
+        <div class="shipping-address" *ngIf="order.shippingAddress">
+          <strong>Shipping to:</strong>
+          <p>
+            {{ order.shippingAddress.street }}<br>
+            {{ order.shippingAddress.city }}, {{ order.shippingAddress.state }} {{ order.shippingAddress.zipCode }}<br>
+            {{ order.shippingAddress.country }}
+          </p>
+        </div>
+        <div class="order-total">
+          <strong>Total:</strong>
+          <span class="total-amount">${{ order.totalAmount.toFixed(2) }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

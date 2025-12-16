@@ -1,0 +1,32 @@
+<header>
+  <div class="container">
+    <h1>E-commerce Store</h1>
+    <nav>
+      <a *ngIf="(authService.currentUser$ | async)?.role !== 'admin'" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Home</a>
+      <a *ngIf="authService.isAuthenticated() && (authService.currentUser$ | async)?.role !== 'admin'" routerLink="/products" routerLinkActive="active">Products</a>
+      <a *ngIf="authService.isAuthenticated() && (authService.currentUser$ | async)?.role !== 'admin'" routerLink="/cart" routerLinkActive="active">Cart</a>
+      <a *ngIf="authService.isAuthenticated() && (authService.currentUser$ | async)?.role !== 'admin'" routerLink="/my-orders" routerLinkActive="active">My Orders</a>
+      <a *ngIf="(authService.currentUser$ | async)?.role === 'admin'" routerLink="/manage-products" routerLinkActive="active">Manage Products</a>
+      <a *ngIf="(authService.currentUser$ | async)?.role === 'admin'" routerLink="/manage-users" routerLinkActive="active">Manage Users</a>
+      <a *ngIf="(authService.currentUser$ | async)?.role === 'admin'" routerLink="/manage-orders" routerLinkActive="active">Manage Orders</a>
+      <div class="auth-links">
+        <ng-container *ngIf="!authService.isAuthenticated()">
+          <a routerLink="/login" routerLinkActive="active">Login</a>
+          <a routerLink="/register" routerLinkActive="active">Register</a>
+        </ng-container>
+        <ng-container *ngIf="authService.isAuthenticated()">
+          <span class="username">{{ (authService.currentUser$ | async)?.username }}</span>
+          <a (click)="logout()" class="logout-btn">Logout</a>
+        </ng-container>
+      </div>
+    </nav>
+  </div>
+</header>
+<main>
+  <router-outlet></router-outlet>
+</main>
+<footer>
+  <div class="container">
+    <p>&copy; 2025 E-commerce Store. All rights reserved.</p>
+  </div>
+</footer>

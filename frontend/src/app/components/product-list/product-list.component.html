@@ -1,0 +1,33 @@
+<div class="container">
+  <h2>Our Products</h2>
+  <div class="products-grid" *ngIf="products.length > 0">
+    <div class="product-card" *ngFor="let product of products">
+      <div class="product-image">
+        <img [src]="product.imageUrl || 'assets/placeholder.png'" [alt]="product.name">
+      </div>
+      <div class="product-info">
+        <h3>{{ product.name }}</h3>
+        <p class="description">{{ product.description }}</p>
+        <p class="category">Category: {{ product.category }}</p>
+        <div class="product-footer">
+          <span class="price">${{ product.price }}</span>
+          <span class="stock" [class.out-of-stock]="product.stock === 0">
+            {{ product.stock > 0 ? 'In Stock: ' + product.stock : 'Out of Stock' }}
+          </span>
+        </div>
+        <button class="btn" [disabled]="product.stock === 0 || !authService.isAuthenticated()" (click)="addToCart(product)">
+          {{ authService.isAuthenticated() ? 'Add to Cart' : 'Login to Add' }}
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="no-products" *ngIf="products.length === 0 && !loading">
+    <p>No products available. Please add products from the backend.</p>
+  </div>
+  <div class="loading" *ngIf="loading">
+    <p>Loading products...</p>
+  </div>
+  <div class="error" *ngIf="error">
+    <p>{{ error }}</p>
+  </div>
+</div>
